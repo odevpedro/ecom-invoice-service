@@ -158,6 +158,7 @@ Todos os endpoints sao prefixados com `/invoices`.
 | POST   | `/invoices/{chave_acesso}/correction` | Emite Carta de Correcao Eletronica (CC-e)      | TODO |
 
 > Documentacao completa: `http://localhost:8000/docs` (Swagger UI) apos subir o projeto.
+> Collection Postman: [`docs/ecom-invoice-service.postman_collection.json`](./docs/ecom-invoice-service.postman_collection.json)
 
 ---
 

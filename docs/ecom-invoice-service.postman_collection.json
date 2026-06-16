@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "ecom-invoice-service",
+    "description": "API de emissao e gerenciamento de NF-e (Nota Fiscal Eletronica)\n\nBase URL: {{base_url}}",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "ecom-invoice"
+  },
+  "item": [
+    {
+      "name": "Emitir NF-e",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set('chave_acesso', json.chave_acesso);",
+              "    pm.collectionVariables.set('invoice_id', json.id);",
+              "    console.log('NF-e emitida:', json.chave_acesso);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"emitente_cnpj\": \"12345678000199\",\n  \"destinatario_cnpj\": \"98765432000100\",\n  \"emitente_endereco\": {\n    \"logradouro\": \"Rua das Flores\",\n    \"numero\": \"100\",\n    \"municipio\": \"Sao Paulo\",\n    \"uf\": \"SP\",\n    \"cep\": \"01001000\",\n    \"complemento\": \"Sala 1\",\n    \"bairro\": \"Centro\"\n  },\n  \"destinatario_endereco\": {\n    \"logradouro\": \"Avenida Paulista\",\n    \"numero\": \"2000\",\n    \"municipio\": \"Sao Paulo\",\n    \"uf\": \"SP\",\n    \"cep\": \"01310000\",\n    \"bairro\": \"Bela Vista\"\n  },\n  \"itens\": [\n    {\n      \"sku\": \"NOTE001\",\n      \"descricao\": \"Notebook Dell Inspiron\",\n      \"quantidade\": 2,\n      \"valor_unitario\": 4500.00,\n      \"cfop\": \"5102\",\n      \"ncm\": \"84713000\",\n      \"cst\": \"102\",\n      \"impostos\": {\n        \"icms\": 18.0,\n        \"ipi\": 5.0,\n        \"pis\": 1.65,\n        \"cofins\": 7.6\n      }\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/invoices",
+          "host": ["{{base_url}}"],
+          "path": ["invoices"]
+        }
+      }
+    },
+    {
+      "name": "Listar NF-es",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/invoices",
+          "host": ["{{base_url}}"],
+          "path": ["invoices"]
+        }
+      }
+    },
+    {
+      "name": "Buscar NF-e por chave",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/invoices/{{chave_acesso}}",
+          "host": ["{{base_url}}"],
+          "path": ["invoices", "{{chave_acesso}}"]
+        }
+      }
+    },
+    {
+      "name": "Cancelar NF-e",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": ""
+        },
+        "url": {
+          "raw": "{{base_url}}/invoices/{{chave_acesso}}/cancel",
+          "host": ["{{base_url}}"],
+          "path": ["invoices", "{{chave_acesso}}", "cancel"]
+        }
+      }
+    },
+    {
+      "name": "Carta de Correcao (CC-e)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"texto_correcao\": \"Corrigir endereco do destinatario para Rua dos Pinheiros, 500.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/invoices/{{chave_acesso}}/correction",
+          "host": ["{{base_url}}"],
+          "path": ["invoices", "{{chave_acesso}}", "correction"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "chave_acesso",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invoice_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
