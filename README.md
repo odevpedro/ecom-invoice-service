@@ -145,19 +145,124 @@ docker compose exec app pytest --cov=. --cov-report=term-missing
 
 ---
 
-## API — Endpoints Principais
+## API — Endpoints
 
-Todos os endpoints sao prefixados com `/invoices`.
+Todos os endpoints sao prefixados com `/invoices`. Autenticacao: **Nao implementada** (publico).
 
-| Metodo | Rota                                  | Descricao                                      | Auth |
-|--------|---------------------------------------|------------------------------------------------|------|
-| POST   | `/invoices`                           | Emite uma nova NF-e                            | TODO |
-| GET    | `/invoices`                           | Lista todas as NF-es persistidas               | TODO |
-| GET    | `/invoices/{chave_acesso}`            | Busca NF-e pela chave de acesso (44 chars)     | TODO |
-| POST   | `/invoices/{chave_acesso}/cancel`     | Cancela uma NF-e autorizada                    | TODO |
-| POST   | `/invoices/{chave_acesso}/correction` | Emite Carta de Correcao Eletronica (CC-e)      | TODO |
+---
 
-> Documentacao completa: `http://localhost:8000/docs` (Swagger UI) apos subir o projeto.
+### POST /invoices — Emitir NF-e
+
+Cria uma nova NF-e e a submete a SEFAZ (stub).
+
+**Request body:**
+
+| Campo | Tipo | Obrigatorio | Descricao |
+|-------|------|-------------|-----------|
+| `emitente_cnpj` | `string` (14 chars) | sim | CNPJ do emitente (apenas digitos) |
+| `destinatario_cnpj` | `string` (14 chars) | sim | CNPJ do destinatario (apenas digitos) |
+| `emitente_endereco` | `object` | sim | Endereco do emitente |
+| `destinatario_endereco` | `object` | sim | Endereco do destinatario |
+| `itens` | `array` | sim | Minimo 1 item |
+
+**Campos de endereco:** `logradouro`, `numero`, `municipio`, `uf` (2 letras), `cep` (8 digitos), `complemento` (opcional), `bairro` (opcional)
+
+**Campos de item:** `sku` (3-10 chars alfanumericos), `descricao`, `quantidade` (>0), `valor_unitario` (>0), `cfop` (4 digitos), `ncm` (8 digitos), `cst` (3 digitos), `impostos` (objeto com `icms`, `ipi`, `pis`, `cofins`)
+
+**Respostas:**
+| Status | Significado |
+|--------|-------------|
+| `201` | NF-e emitida e autorizada |
+| `422` | Dados invalidos (validacao Pydantic) |
+| `400` | Erro de dominio (ex: CNPJ invalido) |
+
+**Exemplo:**
+```bash
+curl -X POST http://localhost:8000/invoices \
+  -H "Content-Type: application/json" \
+  -d '{
+    "emitente_cnpj": "12345678000199",
+    "destinatario_cnpj": "98765432000100",
+    "emitente_endereco": {
+      "logradouro": "Rua das Flores", "numero": "100",
+      "municipio": "Sao Paulo", "uf": "SP", "cep": "01001000"
+    },
+    "destinatario_endereco": {
+      "logradouro": "Av Paulista", "numero": "2000",
+      "municipio": "Sao Paulo", "uf": "SP", "cep": "01310000"
+    },
+    "itens": [{
+      "sku": "NOTE01", "descricao": "Notebook",
+      "quantidade": 1, "valor_unitario": 4500.00,
+      "cfop": "5102", "ncm": "84713000", "cst": "102",
+      "impostos": { "icms": 18, "ipi": 5, "pis": 1.65, "cofins": 7.6 }
+    }]
+  }'
+```
+
+---
+
+### GET /invoices — Listar NF-es
+
+Retorna todas as NF-es emitidas.
+
+| Status | Significado |
+|--------|-------------|
+| `200` | Lista de NF-es (pode ser array vazio `[]`) |
+
+---
+
+### GET /invoices/{chave_acesso} — Buscar NF-e
+
+Busca uma NF-especifica pela chave de acesso (44 caracteres).
+
+| Status | Significado |
+|--------|-------------|
+| `200` | NF-e encontrada |
+| `404` | Chave nao encontrada |
+
+---
+
+### POST /invoices/{chave_acesso}/cancel — Cancelar NF-e
+
+Cancela uma NF-e autorizada. Sem body — apenas a chave na URL.
+
+| Status | Significado |
+|--------|-------------|
+| `200` | NF-e cancelada com sucesso |
+| `404` | Chave nao encontrada |
+
+```bash
+curl -X POST http://localhost:8000/invoices/{{chave_acesso}}/cancel
+```
+
+---
+
+### POST /invoices/{chave_acesso}/correction — Carta de Correcao (CC-e)
+
+Emite uma CC-e para corrigir dados de uma NF-e autorizada.
+
+**Request body:**
+
+| Campo | Tipo | Obrigatorio | Descricao |
+|-------|------|-------------|-----------|
+| `texto_correcao` | `string` (1-500 chars) | sim | Texto da correcao |
+
+| Status | Significado |
+|--------|-------------|
+| `200` | CC-e aceita pela SEFAZ (stub) |
+| `404` | Chave nao encontrada |
+| `400` | NF-e nao esta em status `AUTORIZADA` |
+
+```bash
+curl -X POST http://localhost:8000/invoices/{{chave_acesso}}/correction \
+  -H "Content-Type: application/json" \
+  -d '{"texto_correcao": "Corrigir endereco para Rua X, 123"}'
+```
+
+---
+
+> Documentacao interativa (Swagger): `http://localhost:8000/docs`
 > Collection Postman: [`docs/ecom-invoice-service.postman_collection.json`](./docs/ecom-invoice-service.postman_collection.json)
 
 ---
