@@ -43,7 +43,7 @@ class SefazClient:
         Envia XML de cancelamento ao SEFAZ.
         """
         protocol_number = str(randint(100000000, 999999999))
-        return SefazResponse(status="CANCELADO", access_key=signed_xml, protocol_number=protocol_number)
+        return SefazResponse(status="CANCELADO", access_key=str(uuid.uuid4().hex[:44].ljust(44, '0')), protocol_number=protocol_number)
 
     def generate_cce_xml(self, access_key: str, correction_text: str) -> str:
         """
@@ -56,4 +56,4 @@ class SefazClient:
         Envia XML de CC-e ao SEFAZ.
         """
         protocol_number = str(randint(100000000, 999999999))
-        return SefazResponse(status="CCE_AUTORIZADA", access_key=signed_xml, protocol_number=protocol_number)
+        return SefazResponse(status="CCE_AUTORIZADA", access_key=str(uuid.uuid4().hex[:44].ljust(44, '0')), protocol_number=protocol_number)

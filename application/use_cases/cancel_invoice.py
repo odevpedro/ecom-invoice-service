@@ -3,6 +3,7 @@
 Use case for canceling an invoice.
 """
 from core.entities.nota_fiscal import NotaFiscal
+from core.enum.status_nota import StatusNota
 from core.exceptions.domain_exceptions import NotaNaoEncontradaException
 from core.services.ports.cancelamento_nota_port import CancelamentoNotaPort
 from core.services.ports.nota_fiscal_repository_port import NotaFiscalRepository
@@ -41,11 +42,11 @@ class CancelInvoiceUseCase:
             raise NotaNaoEncontradaException(f"Nota com chave {chave_acesso} não encontrada.")
 
         # 2. Trigger external cancellation on stub
-        nota_result = self.cancel_port.cancelar(chave_acesso)
+        resultado = self.cancel_port.cancelar(chave_acesso)
 
         # 3. Update only status and protocol on original nota
-        nota.status = nota_result.status
-        nota.protocolo_autorizacao = nota_result.protocolo_autorizacao
+        nota.status = StatusNota(resultado.status)
+        nota.protocolo_autorizacao = resultado.protocolo_autorizacao
 
         # 4. Persist the updated entity
         self.repository.save(nota)

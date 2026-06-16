@@ -46,9 +46,7 @@ class NotaFiscalMapper:
         nf.data_emissao = model.data_emissao
         nf.protocolo_autorizacao = model.protocolo_autorizacao
         nf.impostos_totais = Imposto(**model.impostos_totais) if model.impostos_totais else None
-        # protocolo de correção se existir
-        if hasattr(model, 'protocolo_cce'):
-            setattr(nf, 'protocolo_cce', model.protocolo_cce)
+        nf.protocolo_cce = model.protocolo_cce
         return nf
 
     @staticmethod
@@ -66,9 +64,7 @@ class NotaFiscalMapper:
             destinatario_endereco=nf.destinatario_endereco.__dict__,
             impostos_totais=(nf.impostos_totais.__dict__ if nf.impostos_totais else None)
         )
-        # Ajusta protocolo de correção se existir
-        if getattr(nf, 'protocolo_cce', None) is not None:
-            model.protocolo_cce = nf.protocolo_cce
+        model.protocolo_cce = nf.protocolo_cce
 
         # Mapear itens
         item_models = []

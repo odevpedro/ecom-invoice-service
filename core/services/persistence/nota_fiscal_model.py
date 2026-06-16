@@ -15,6 +15,7 @@ class NotaFiscalModel(Base):
     status = Column(SQLEnum(StatusNotaModel), nullable=False, default=StatusNotaModel.EM_PROCESSAMENTO)
     data_emissao = Column(DateTime, default=datetime.utcnow, nullable=False)
     protocolo_autorizacao = Column(String, nullable=True)
+    protocolo_cce = Column(String, nullable=True)
 
     emitente_cnpj = Column(String(14), nullable=False)
     destinatario_cnpj = Column(String(14), nullable=False)

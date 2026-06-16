@@ -1,13 +1,17 @@
 from abc import ABC, abstractmethod
+from typing import NamedTuple
 
-from core.entities.nota_fiscal import NotaFiscal
+
+class CancelamentoResult(NamedTuple):
+    status: str
+    protocolo_autorizacao: str
 
 
 class CancelamentoNotaPort(ABC):
     @abstractmethod
-    def cancelar(self, chave_acesso: str) -> NotaFiscal:
+    def cancelar(self, chave_acesso: str) -> CancelamentoResult:
         """
         Solicita o cancelamento de uma NF-e já autorizada.
-        Retorna a NotaFiscal com status cancelado.
+        Retorna status e protocolo do cancelamento.
         """
         pass
