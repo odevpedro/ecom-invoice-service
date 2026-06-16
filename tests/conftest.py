@@ -2,34 +2,28 @@ import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
-from unittest.mock import MagicMock, patch
 from typing import Dict, List, Optional
 
 import pytest
 from fastapi.testclient import TestClient
 
-_patcher = patch("sqlalchemy.schema.MetaData.create_all", MagicMock())
-_patcher.start()
-
-from app.main import app  # noqa: E402
-from app.interfaces.controllers.invoice_controller import (  # noqa: E402
+from app.main import app
+from app.interfaces.controllers.invoice_controller import (
     get_cancel_use_case,
     get_correction_use_case,
     get_emit_use_case,
     get_repository,
 )
-from application.use_cases.cancel_invoice import CancelInvoiceUseCase  # noqa: E402
-from application.use_cases.correct_invoice import CorrectionInvoiceUseCase  # noqa: E402
-from application.use_cases.emit_invoice import EmitInvoiceUseCase  # noqa: E402
-from core.entities.nota_fiscal import NotaFiscal  # noqa: E402
-from core.services.ports.nota_fiscal_repository_port import NotaFiscalRepository  # noqa: E402
-from infrastructure.adapters.cancelamento_nota_adapter import NotaFiscalCancelamentoAdapter  # noqa: E402
-from infrastructure.adapters.carta_correcao_nota_adapter import NotaFiscalCorreccaoAdapter  # noqa: E402
-from infrastructure.adapters.emissao_nota_adapter import NotaFiscalEmissaoAdapter  # noqa: E402
-from infrastructure.external_services.sefaz_client import SefazClient  # noqa: E402
-from infrastructure.external_services.signer import Signer  # noqa: E402
-
-_patcher.stop()
+from application.use_cases.cancel_invoice import CancelInvoiceUseCase
+from application.use_cases.correct_invoice import CorrectionInvoiceUseCase
+from application.use_cases.emit_invoice import EmitInvoiceUseCase
+from core.entities.nota_fiscal import NotaFiscal
+from core.services.ports.nota_fiscal_repository_port import NotaFiscalRepository
+from infrastructure.adapters.cancelamento_nota_adapter import NotaFiscalCancelamentoAdapter
+from infrastructure.adapters.carta_correcao_nota_adapter import NotaFiscalCorreccaoAdapter
+from infrastructure.adapters.emissao_nota_adapter import NotaFiscalEmissaoAdapter
+from infrastructure.external_services.sefaz_client import SefazClient
+from infrastructure.external_services.signer import Signer
 
 
 class InMemoryRepository(NotaFiscalRepository):
