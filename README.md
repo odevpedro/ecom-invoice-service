@@ -2,8 +2,6 @@
 
 > Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) para plataformas de e-commerce — emite, consulta, cancela e corrige NF-es via API REST.
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/odevpedro/ecom-invoice-service/ci.yml?branch=master&style=flat-square)](https://github.com/odevpedro/ecom-invoice-service/actions)
-[![Coverage](https://img.shields.io/codecov/c/github/odevpedro/ecom-invoice-service?style=flat-square)](https://codecov.io/gh/odevpedro/ecom-invoice-service)
 [![License](https://img.shields.io/github/license/odevpedro/ecom-invoice-service?style=flat-square)](./LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/odevpedro/ecom-invoice-service?style=flat-square)](https://github.com/odevpedro/ecom-invoice-service/commits/master)
 
@@ -11,27 +9,29 @@
 
 ## Sobre o Projeto
 
-Servico responsavel pelo ciclo de vida completo de uma NF-e dentro de um ecossistema de e-commerce. Recebe os dados do emitente, destinatario e itens via HTTP, aplica as regras fiscais de dominio, aciona a integracao com a SEFAZ e persiste o resultado em PostgreSQL.
+Servico responsavel pelo ciclo de vida completo de uma NF-e dentro de um ecossistema de e-commerce educacional. Recebe os dados do emitente, destinatario e itens via HTTP, aplica as regras fiscais de dominio, aciona a integracao com a SEFAZ (via stub) e persiste o resultado em PostgreSQL.
 
-A integracao com a SEFAZ e a assinatura digital sao stubs — prontos para substituicao sem impacto nas camadas internas. Veja a secao de status para detalhes.
+A integracao com a SEFAZ e a assinatura digital sao stubs intencionais — projeto pessoal/educacional sem acesso a certificado digital ICP-Brasil. A arquitetura de Ports/Adapters permite substitui-los sem impacto nas camadas internas.
+
+Este servico faz parte de um ecossistema **polyglot** de microservicos, onde cada servico usa uma linguagem diferente (Python, TypeScript/NestJS, etc.).
 
 ---
 
 ## Stack & Arquitetura
 
-| Camada        | Tecnologia                    |
-|---------------|-------------------------------|
-| Runtime       | Python 3.11                   |
-| Framework     | FastAPI 0.115                 |
-| Servidor ASGI | Uvicorn                       |
-| Banco de dados| PostgreSQL 15                 |
-| ORM           | SQLAlchemy 2.0                |
-| Driver DB     | psycopg (v3, binary)          |
-| Validacao     | Pydantic v2                   |
-| Migrations    | Alembic 1.16                  |
+| Camada        | Tecnologia                      |
+|---------------|---------------------------------|
+| Runtime       | Python 3.11 (slim)              |
+| Framework     | FastAPI 0.115                   |
+| Servidor ASGI | Uvicorn 0.23.1                  |
+| Banco de dados| PostgreSQL 15                   |
+| ORM           | SQLAlchemy 2.0                  |
+| Driver DB     | psycopg (v3, binary)            |
+| Validacao     | Pydantic v2                     |
+| Migrations    | Alembic 1.16                    |
 | Mensageria    | Nao implementado (estrutura criada) |
-| Infra         | Docker + Docker Compose       |
-| Testes        | pytest 8.4                    |
+| Infra         | Docker + Docker Compose         |
+| Testes        | pytest 8.4                      |
 
 > Padrao arquitetural: **Clean Architecture** com separacao em camadas `core (domain) → application → infrastructure → app (presentation)`.
 
@@ -51,29 +51,37 @@ ecom-invoice-service/
 │   │   ├── emit_invoice.py                  # Caso de uso: emissao de NF-e
 │   │   ├── cancel_invoice.py                # Caso de uso: cancelamento
 │   │   └── correct_invoice.py              # Caso de uso: Carta de Correcao (CC-e)
-│   └── mappers/
-│       └── nota_fiscal_mapper.py            # Conversao bidirecional Model <-> Entity
+│   ├── mappers/
+│   │   └── nota_fiscal_mapper.py            # Conversao bidirecional Model <-> Entity
+│   └── dtos/                                # DTOs (estrutura criada, arquivos vazios)
 ├── core/
 │   ├── entities/nota_fiscal.py              # Entidade NotaFiscal e ItemDaNota
 │   ├── enum/status_nota.py                 # StatusNota: EM_PROCESSAMENTO, AUTORIZADA, REJEITADA, CANCELADA
 │   ├── value_objects/                       # CnpjCpf, Endereco, Imposto (imutaveis, auto-validados)
 │   ├── exceptions/                          # DomainException, NotaJaEmitidaException, NotaNaoEncontradaException
+│   ├── events/                              # Domain events (estrutura criada, arquivos vazios)
 │   └── services/
 │       ├── ports/                           # Interfaces ABC: EmissaoNotaPort, CancelamentoNotaPort, CartaCorrecaoPort, NotaFiscalRepository
 │       └── persistence/                     # Modelos SQLAlchemy: NotaFiscalModel, ItemDaNotaModel
 ├── infrastructure/
 │   ├── adapters/                            # Implementacoes dos ports
 │   ├── external_services/
-│   │   ├── sefaz_client.py                 # Stub do cliente SEFAZ (TODO: implementar integracao real)
-│   │   └── signer.py                       # Stub de assinatura digital (TODO: implementar com xmlsec/PyKCS11)
-│   ├── messaging/                           # event_publisher.py e event_consumer.py (nao implementados)
+│   │   ├── sefaz_client.py                 # Stub do cliente SEFAZ
+│   │   └── signer.py                       # Stub de assinatura digital
+│   ├── messaging/                           # event_publisher.py e event_consumer.py (estrutura criada)
 │   └── persistence/
 │       └── db.py                            # Engine SQLAlchemy e SessionLocal
-├── alembic/                                 # Migrations do banco
+├── alembic/                                 # Migrations do banco (migration atual invertida — BUG-00)
 ├── tests/
-│   └── test_invoice_api.py                 # Testes de integracao via FastAPI TestClient
+│   ├── test_invoice_api.py                 # Testes de integracao (11 cenarios)
+│   ├── core/
+│   │   ├── test_entities.py                # Testes de dominio (14)
+│   │   └── test_value_objects.py           # Testes de value objects (17)
+│   └── application/
+│       └── test_use_cases.py               # Testes de casos de uso (9)
 ├── docs/
 │   ├── system-feature-flows.md
+│   ├── data-model.md
 │   └── backlog.md
 ├── Dockerfile
 ├── docker-compose.yml
@@ -117,7 +125,7 @@ A API estara disponivel em `http://localhost:8000`.
 ## Testes
 
 ```bash
-# Todos os testes
+# Todos os testes (60 cenarios)
 docker compose exec app pytest
 
 # Com verbose
@@ -126,6 +134,14 @@ docker compose exec app pytest -v
 # Com cobertura
 docker compose exec app pytest --cov=. --cov-report=term-missing
 ```
+
+**Distribuicao dos testes:**
+| Suite | Arquivo | Cenarios | Cobertura |
+|-------|---------|----------|-----------|
+| Unitarios (value objects) | `tests/core/test_value_objects.py` | 17 | CnpjCpf, Endereco, Imposto |
+| Unitarios (entidades) | `tests/core/test_entities.py` | 14 | NotaFiscal, ItemDaNota, StatusNota |
+| Unitarios (use cases) | `tests/application/test_use_cases.py` | 9 | Emitir, Cancelar, Corrigir |
+| Integracao (API) | `tests/test_invoice_api.py` | 11 | 5 endpoints + cenarios de erro |
 
 ---
 
@@ -150,6 +166,7 @@ Todos os endpoints sao prefixados com `/invoices`.
 | Documento | Descricao |
 |-----------|-----------|
 | [Fluxos de Funcionalidades](./docs/system-feature-flows.md) | Fluxo interno detalhado de cada feature, diagramas de sequencia e ADRs |
+| [Modelo de Dados](./docs/data-model.md) | Entidades, relacionamentos, enums e decisoes de modelagem |
 | [Backlog](./docs/backlog.md) | Status de desenvolvimento, bugs conhecidos e decisoes pendentes |
 
 ---
@@ -160,14 +177,16 @@ Todos os endpoints sao prefixados com `/invoices`.
 [x] Estrutura base (Clean Architecture)
 [x] Configuracao Docker + PostgreSQL 15
 [x] Migrations com Alembic
+[x] Value Objects: CnpjCpf, Endereco, Imposto
 [x] Emissao de NF-e (use case + adapter stub)
 [x] Cancelamento de NF-e (use case + adapter stub)
 [x] Carta de Correcao Eletronica (use case + adapter stub)
-[x] Testes de integracao (TestClient — 7 cenarios)
-[ ] Integracao real com SEFAZ (SefazClient e Signer sao stubs)
-[ ] Assinatura digital de XML (certificado A1/A3)
+[x] 51 testes automatizados (unitarios + integracao)
+[~] Correcao de bugs criticos (migration invertida, protocolo_cce ausente, cancelamento com None)
+[ ] Integracao real com SEFAZ (stub intencional — projeto pessoal)
+[ ] Assinatura digital de XML (stub intencional — projeto pessoal)
 [ ] Autenticacao/autorizacao nos endpoints
-[ ] Mensageria (event_publisher e event_consumer nao implementados)
+[ ] Mensageria (event_publisher e event_consumer)
 [ ] CI/CD com GitHub Actions
 ```
 

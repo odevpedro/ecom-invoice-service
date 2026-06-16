@@ -2,6 +2,8 @@
 
 > Registro historico e incremental dos fluxos internos de cada funcionalidade.
 > Este documento cresce a cada nova feature implementada e **nunca tem secoes removidas**.
+>
+> **Contexto:** Projeto educacional parte de um ecossistema polyglot de microservicos. Cada servico usa uma linguagem diferente (Python, TypeScript/NestJS, etc.).
 
 ---
 
@@ -458,7 +460,7 @@ Permite emitir uma Carta de Correcao Eletronica para uma NF-e autorizada. A CC-e
 5. Atualiza `nota.protocolo_cce = resultado.protocol_number`
 6. Persiste e retorna
 
-**Observacao:** `protocolo_cce` nao esta mapeado no `NotaFiscalModel` SQLAlchemy — a persistencia falha silenciosamente (BUG-01).
+**Observacao:** `protocolo_cce` nao esta mapeado no `NotaFiscalModel` SQLAlchemy — a persistencia falha silenciosamente (BUG-01). Alem disso, o port `CartaCorrecaoPort.corrigir()` declara retorno `NotaFiscal` mas o adapter retorna `SefazResponse` (BUG-07).
 
 ---
 
