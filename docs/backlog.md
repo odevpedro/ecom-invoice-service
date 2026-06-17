@@ -11,7 +11,7 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 
 **Versao atual:** `1.0.0`
 **Repositorio:** [github.com/odevpedro/ecom-invoice-service](https://github.com/odevpedro/ecom-invoice-service)
-**Stack principal:** Python 3.11 / FastAPI / SQLAlchemy / PostgreSQL
+**Stack principal:** Python 3.14 / FastAPI / SQLAlchemy / PostgreSQL
 **Ecossistema:** Polyglot — cada microservico usa uma linguagem diferente (Python, TypeScript/NestJS, etc.)
 
 ---
@@ -66,7 +66,7 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 
 ### Mensageria
 
-- [ ] `P2` `L` — Implementar `event_publisher.py` e `event_consumer.py` (arquivos criados mas vazios)
+- [ ] `P2` `L` — Implementar publisher e consumer de eventos (stubs removidos — recriar quando necessario)
 - [ ] `P2` `M` — Definir quais eventos de dominio serao publicados (ex: `NotaEmitida`, `NotaCancelada`)
 
 ### Infraestrutura e Qualidade
@@ -76,11 +76,6 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 - [ ] `P1` `S` — Remover `create_all()` manual do `main.py` — schema deve ser gerenciado apenas via Alembic
 - [ ] `P2` `M` — Adicionar testes para mapper, adapters, SefazClient e Signer (cobertura atual: 0%)
 - [ ] `P2` `S` — Paginacao na listagem `GET /invoices`
-
-### Modernizacao (deprecations)
-
-- [ ] `P2` `S` — Migrar `datetime.utcnow()` para `datetime.now(datetime.UTC)`
-- [ ] `P2` `S` — Migrar Pydantic `.dict()` para `.model_dump()` e `constr`/`conint` para `Annotated`
 - [ ] `P2` `S` — Migrar `@app.on_event` para lifespan context manager
 
 ### Melhorias
@@ -93,17 +88,12 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 - [ ] `P1` `M` — Implementar autenticacao nos endpoints (atualmente todos publicos sem qualquer autenticacao)
 - [ ] `P1` `S` — Adicionar validacao do digito verificador de CNPJ/CPF no value object `CnpjCpf` (TODO deixado no codigo)
 
-### Mensageria
-
-- [ ] `P2` `L` — Implementar `event_publisher.py` e `event_consumer.py` (arquivos criados mas vazios)
-- [ ] `P2` `M` — Definir quais eventos de dominio serao publicados (ex: `NotaEmitida`, `NotaCancelada`)
-
 ### Infraestrutura e Qualidade
 
 - [ ] `P1` `M` — Configurar CI/CD com GitHub Actions (lint, testes, build Docker)
 - [ ] `P2` `M` — Adicionar testes unitarios de dominio (entidades e value objects isolados de infra)
 - [ ] `P2` `S` — Paginacao na listagem `GET /invoices`
-- [ ] `P3` `S` — Implementar `repository_impl.py` (arquivo criado mas vazio; logica esta em `nota_fiscal_sqlalchemy.py`)
+- [ ] `P3` `S` — Implementar `repository_impl.py` (arquivo removido — stub vazio)
 
 ### Melhorias
 
@@ -130,6 +120,8 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 - [x] `P1` `S` — Testes unitarios de casos de uso (9 cenarios) — *(2025-06-14)*
 - [x] `P1` `S` — Mapper `NotaFiscalMapper`: conversao bidirecional entre modelo SQLAlchemy e entidade de dominio — *(2025-06-14)*
 - [x] `P0` `S` — Documentacao tecnica (README, backlog, system-feature-flows, data-model) — *(2026-06-16)*
+- [x] `P2` `S` — Fix deprecation warnings: `.dict()` → `.model_dump()`, `datetime.utcnow()` → `datetime.now(timezone.utc)`, `min_items=1` → `min_length=1`, SQLAlchemy `ext.declarative` → `orm.declarative` — *(2026-06-16)*
+- [x] `P2` `S` — Clean up empty stub files (8 files deleted, 2 directories removed) — *(2026-06-16)*
 
 ---
 
@@ -167,3 +159,4 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 |--------|------|---------------------|
 | `1.0.0` | 2025-06-14 | Estrutura Clean Architecture, 3 use cases (emissao, cancelamento, CC-e), API REST, testes de integracao |
 | `1.0.1` | 2026-06-16 | Auditoria de codigo: 66 issues encontradas, documentacao atualizada |
+| `1.1.0` | 2026-06-16 | Fix deprecation warnings (Pydantic v2, datetime UTC, SQLAlchemy 2.0), cleanup de stubs vazios |

@@ -114,7 +114,7 @@ O controller recebe o payload JSON, valida via schema Pydantic (`InvoiceCreateSc
 | `itens[].ncm` | `string` | sim | 8 digitos (`^\d{8}$`) |
 | `itens[].cst` | `string` | sim | 3 digitos (`^\d{3}$`) |
 | `itens[].impostos` | `dict[str, float]` | sim | chaves livres, valores >= 0.0 |
-| `itens` | `list` | sim | minimo 1 item |
+| `itens` | `list` | sim | minimo 1 item (`min_length=1`) |
 
 Alem da validacao Pydantic, os value objects `CnpjCpf` e `Endereco` lancam `ValueError` em caso de dados invalidos, que propagam como `422 Unprocessable Entity`.
 
@@ -142,7 +142,7 @@ Alem da validacao Pydantic, os value objects `CnpjCpf` e `Endereco` lancam `Valu
 | CNPJ/CPF valido | Deve ter 11 (CPF) ou 14 (CNPJ) digitos; digito verificador nao validado (TODO) | `core/value_objects/cnpjcpf.py` |
 | CEP valido | Deve ter 8 digitos numericos | `core/value_objects/endereco.py` |
 | UF valida | Deve ser uma das 27 siglas brasileiras | `core/value_objects/endereco.py` |
-| Itens obrigatorios | Lista de itens nao pode ser vazia | `app/interfaces/controllers/invoice_controller.py` |
+| Itens obrigatorios | Lista de itens nao pode ser vazia (`min_length=1`) | `app/interfaces/controllers/invoice_controller.py` |
 | Status inicial | Toda NF-e inicia com `EM_PROCESSAMENTO` | `core/entities/nota_fiscal.py` |
 
 ---

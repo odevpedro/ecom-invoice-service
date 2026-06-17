@@ -78,7 +78,7 @@ erDiagram
 | `id` | UUID | Nao | Gerado via `uuid4()` | Identificador unico da NF-e |
 | `chave_acesso` | VARCHAR(44) | Sim | NULL | Chave de acesso de 44 caracteres (preenchida apos autorizacao SEFAZ) |
 | `status` | VARCHAR(20) | Nao | `'EM_PROCESSAMENTO'` | Status fiscal da nota (ver enum StatusNota) |
-| `data_emissao` | TIMESTAMP | Nao | `datetime.utcnow()` | Data/hora UTC da criacao |
+| `data_emissao` | TIMESTAMP | Nao | `datetime.now(timezone.utc)` | Data/hora UTC da criacao |
 | `protocolo_autorizacao` | VARCHAR(20) | Sim | NULL | Protocolo de autorizacao devolvido pela SEFAZ |
 | `protocolo_cce` | VARCHAR(20) | Sim | NULL | Protocolo da Carta de Correcao Eletronica (BUG-01: ausente no model) |
 | `emitente_cnpj` | VARCHAR(14) | Nao | — | CNPJ do emitente (14 digitos) |

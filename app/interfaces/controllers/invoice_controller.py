@@ -57,7 +57,7 @@ class InvoiceCreateSchema(BaseModel):
     destinatario_cnpj: CNPJType = Field(...)
     emitente_endereco: AddressSchema
     destinatario_endereco: AddressSchema
-    itens: List[ItemSchema] = Field(..., min_items=1)
+    itens: List[ItemSchema] = Field(..., min_length=1)
 
 class ItemResponseSchema(BaseModel):
     sku: str
@@ -132,11 +132,11 @@ def emit_invoice(
     nota = NotaFiscal(
         CnpjCpf(payload.emitente_cnpj),
         CnpjCpf(payload.destinatario_cnpj),
-        Endereco(**payload.emitente_endereco.dict()),
-        Endereco(**payload.destinatario_endereco.dict())
+        Endereco(**payload.emitente_endereco.model_dump()),
+        Endereco(**payload.destinatario_endereco.model_dump())
     )
     for item in payload.itens:
-        data = item.dict()
+        data = item.model_dump()
         impostos_dict = data.pop('impostos')
         nota.adicionar_item(ItemDaNota(**data, impostos=Imposto(**impostos_dict)))
     try:

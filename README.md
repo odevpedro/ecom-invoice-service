@@ -21,7 +21,7 @@ Este servico faz parte de um ecossistema **polyglot** de microservicos, onde cad
 
 | Camada        | Tecnologia                      |
 |---------------|---------------------------------|
-| Runtime       | Python 3.11 (slim)              |
+| Runtime       | Python 3.14 (slim)              |
 | Framework     | FastAPI 0.115                   |
 | Servidor ASGI | Uvicorn 0.23.1                  |
 | Banco de dados| PostgreSQL 15                   |
@@ -45,7 +45,7 @@ ecom-invoice-service/
 │   ├── main.py                              # Entrypoint: cria app FastAPI, inclui routers
 │   └── interfaces/
 │       └── controllers/
-│           └── invoice_controller.py        # Rotas, schemas Pydantic e injecao de dependencias
+│           └── invoice_controller.py        # Rotas, schemas Pydantic e injecao de dependencias (schemas inline)
 ├── application/
 │   ├── use_cases/
 │   │   ├── emit_invoice.py                  # Caso de uso: emissao de NF-e
@@ -53,13 +53,13 @@ ecom-invoice-service/
 │   │   └── correct_invoice.py              # Caso de uso: Carta de Correcao (CC-e)
 │   ├── mappers/
 │   │   └── nota_fiscal_mapper.py            # Conversao bidirecional Model <-> Entity
-│   └── dtos/                                # DTOs (estrutura criada, arquivos vazios)
+│   └── dtos/                                # DTOs (estrutura criada)
 ├── core/
 │   ├── entities/nota_fiscal.py              # Entidade NotaFiscal e ItemDaNota
 │   ├── enum/status_nota.py                 # StatusNota: EM_PROCESSAMENTO, AUTORIZADA, REJEITADA, CANCELADA
 │   ├── value_objects/                       # CnpjCpf, Endereco, Imposto (imutaveis, auto-validados)
 │   ├── exceptions/                          # DomainException, NotaJaEmitidaException, NotaNaoEncontradaException
-│   ├── events/                              # Domain events (estrutura criada, arquivos vazios)
+│   ├── events/                              # Domain events (estrutura criada)
 │   └── services/
 │       ├── ports/                           # Interfaces ABC: EmissaoNotaPort, CancelamentoNotaPort, CartaCorrecaoPort, NotaFiscalRepository
 │       └── persistence/                     # Modelos SQLAlchemy: NotaFiscalModel, ItemDaNotaModel
@@ -68,7 +68,7 @@ ecom-invoice-service/
 │   ├── external_services/
 │   │   ├── sefaz_client.py                 # Stub do cliente SEFAZ
 │   │   └── signer.py                       # Stub de assinatura digital
-│   ├── messaging/                           # event_publisher.py e event_consumer.py (estrutura criada)
+│   ├── messaging/                           # (estrutura criada)
 │   └── persistence/
 │       └── db.py                            # Engine SQLAlchemy e SessionLocal
 ├── alembic/                                 # Migrations do banco (migration atual invertida — BUG-00)
@@ -184,8 +184,10 @@ Todos os endpoints sao prefixados com `/invoices`. Autenticacao nao implementada
 [x] Emissao de NF-e (use case + adapter stub)
 [x] Cancelamento de NF-e (use case + adapter stub)
 [x] Carta de Correcao Eletronica (use case + adapter stub)
-[x] 51 testes automatizados (unitarios + integracao)
+[x] 60 testes automatizados (unitarios + integracao)
 [~] Correcao de bugs criticos (migration invertida, protocolo_cce ausente, cancelamento com None)
+[x] Fix deprecation warnings: .dict()→model_dump(), datetime.utcnow()→datetime.now(timezone.utc), SQLAlchemy declarative_base import, Pydantic min_items→min_length
+[x] Clean up empty stub files (8 files deleted, 2 dirs removed)
 [ ] Integracao real com SEFAZ (stub intencional — projeto pessoal)
 [ ] Assinatura digital de XML (stub intencional — projeto pessoal)
 [ ] Autenticacao/autorizacao nos endpoints

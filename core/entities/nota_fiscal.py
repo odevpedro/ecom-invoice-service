@@ -3,7 +3,7 @@
 Domínio da Nota Fiscal eletrônica e ItemDaNota.
 """
 from uuid import UUID, uuid4
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from core.value_objects.cnpjcpf import CnpjCpf
@@ -68,7 +68,7 @@ class NotaFiscal:
         self.id: UUID = uuid4()
         self.chave_acesso: Optional[str] = None
         self.status: StatusNota = StatusNota.EM_PROCESSAMENTO
-        self.data_emissao: datetime = datetime.utcnow()
+        self.data_emissao: datetime = datetime.now(timezone.utc)
         self.protocolo_autorizacao: Optional[str] = None
         self.impostos_totais: Optional[Imposto] = None
         self.protocolo_cce: Optional[str] = None
