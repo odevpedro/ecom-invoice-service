@@ -1,13 +1,16 @@
 import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
+os.environ.setdefault("JWT_SECRET", "test-secret")
 
 from typing import Dict, List, Optional
 
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.middleware.auth import JWT_SECRET, JWT_ALGORITHM
 from app.interfaces.controllers.invoice_controller import (
     get_cancel_use_case,
     get_correction_use_case,
@@ -58,7 +61,10 @@ def client(repo):
     )
     app.dependency_overrides[get_repository] = lambda: repo
 
+    token = jwt.encode({"sub": "test-user"}, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
     with TestClient(app) as c:
+        c.headers.update({"Authorization": f"Bearer {token}"})
         yield c
 
     app.dependency_overrides.clear()

@@ -1,7 +1,7 @@
 # Backlog — ecom-invoice-service
 
 > Registro vivo do progresso do projeto. Atualizado a cada mudanca de estado de uma funcionalidade.
-> **Ultima atualizacao:** 2026-06-16
+> **Ultima atualizacao:** 2026-06-17
 
 ---
 
@@ -61,7 +61,6 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 
 ### Seguranca e Autorizacao
 
-- [ ] `P1` `M` — Implementar autenticacao nos endpoints (atualmente todos publicos sem qualquer autenticacao)
 - [ ] `P1` `S` — Adicionar validacao do digito verificador de CNPJ/CPF no value object `CnpjCpf` (TODO deixado no codigo)
 
 ### Mensageria
@@ -77,23 +76,6 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 - [ ] `P2` `M` — Adicionar testes para mapper, adapters, SefazClient e Signer (cobertura atual: 0%)
 - [ ] `P2` `S` — Paginacao na listagem `GET /invoices`
 - [ ] `P2` `S` — Migrar `@app.on_event` para lifespan context manager
-
-### Melhorias
-
-- [ ] `P3` `M` — Tratamento global de excecoes (atualmente cada rota tem try/except individual)
-- [ ] `P3` `S` — Padronizar envelope de erro (`{"statusCode": ..., "error": "...", "message": "..."}`)
-
-### Seguranca e Autorizacao
-
-- [ ] `P1` `M` — Implementar autenticacao nos endpoints (atualmente todos publicos sem qualquer autenticacao)
-- [ ] `P1` `S` — Adicionar validacao do digito verificador de CNPJ/CPF no value object `CnpjCpf` (TODO deixado no codigo)
-
-### Infraestrutura e Qualidade
-
-- [ ] `P1` `M` — Configurar CI/CD com GitHub Actions (lint, testes, build Docker)
-- [ ] `P2` `M` — Adicionar testes unitarios de dominio (entidades e value objects isolados de infra)
-- [ ] `P2` `S` — Paginacao na listagem `GET /invoices`
-- [ ] `P3` `S` — Implementar `repository_impl.py` (arquivo removido — stub vazio)
 
 ### Melhorias
 
@@ -122,6 +104,8 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 - [x] `P0` `S` — Documentacao tecnica (README, backlog, system-feature-flows, data-model) — *(2026-06-16)*
 - [x] `P2` `S` — Fix deprecation warnings: `.dict()` → `.model_dump()`, `datetime.utcnow()` → `datetime.now(timezone.utc)`, `min_items=1` → `min_length=1`, SQLAlchemy `ext.declarative` → `orm.declarative` — *(2026-06-16)*
 - [x] `P2` `S` — Clean up empty stub files (8 files deleted, 2 directories removed) — *(2026-06-16)*
+- [x] `P1` `M` — Autenticacao JWT nos endpoints (middleware Bearer token, rotas publicas: /docs, /redoc, /openapi.json, /health, /live, /ready) — *(2026-06-17)*
+- [x] `P2` `S` — Logging estruturado JSON com structlog (app/config/logger.py) — *(2026-06-17)*
 
 ---
 
@@ -149,7 +133,7 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 - [ ] Definir certificado digital padrao (A1 arquivo vs A3 token) e como injetar via variavel de ambiente no `Signer` (apenas quando for implementar integracao real)
 - [ ] Decidir se o `SefazClient` apontara para o ambiente de homologacao (hom.nfe.fazenda.gov.br) ou producao por variavel de ambiente (apenas quando for implementar integracao real)
 - [ ] Avaliar se `event_publisher` usara RabbitMQ, Kafka ou outro broker — nenhuma dependencia de mensageria esta em `requirements.txt`
-- [ ] Definir estrategia de autenticacao: JWT interno, API Key ou integracao com servico de identidade externo
+- [x] Estrategia de autenticacao definida: JWT interno com Bearer token e secret compartilhado (PyJWT, HS256) — *(2026-06-17)*
 
 ---
 
@@ -160,3 +144,5 @@ Microsservico de emissao e gerenciamento de Notas Fiscais eletronicas (NF-e) par
 | `1.0.0` | 2025-06-14 | Estrutura Clean Architecture, 3 use cases (emissao, cancelamento, CC-e), API REST, testes de integracao |
 | `1.0.1` | 2026-06-16 | Auditoria de codigo: 66 issues encontradas, documentacao atualizada |
 | `1.1.0` | 2026-06-16 | Fix deprecation warnings (Pydantic v2, datetime UTC, SQLAlchemy 2.0), cleanup de stubs vazios |
+| `1.2.0` | 2026-06-17 | JWT auth middleware, docker-compose atualizado (healthcheck, porta 3006 + 5436) |
+| `1.3.0` | 2026-06-17 | Logging estruturado JSON com structlog |

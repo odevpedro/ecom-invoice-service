@@ -28,6 +28,8 @@ Este servico faz parte de um ecossistema **polyglot** de microservicos, onde cad
 | ORM           | SQLAlchemy 2.0                  |
 | Driver DB     | psycopg (v3, binary)            |
 | Validacao     | Pydantic v2                     |
+| Auth          | JWT (PyJWT)                     |
+| Logging       | structlog (JSON estruturado)    |
 | Migrations    | Alembic 1.16                    |
 | Mensageria    | Nao implementado (estrutura criada) |
 | Infra         | Docker + Docker Compose         |
@@ -43,6 +45,12 @@ Este servico faz parte de um ecossistema **polyglot** de microservicos, onde cad
 ecom-invoice-service/
 ├── app/
 │   ├── main.py                              # Entrypoint: cria app FastAPI, inclui routers
+│   ├── config/
+│   │   ├── __init__.py
+│   │   └── logger.py                        # Logger config (structlog JSON)
+│   ├── middleware/
+│   │   ├── __init__.py
+│   │   └── auth.py                         # JWT auth middleware (Bearer token)
 │   └── interfaces/
 │       └── controllers/
 │           └── invoice_controller.py        # Rotas, schemas Pydantic e injecao de dependencias (schemas inline)
@@ -119,6 +127,7 @@ A API estara disponivel em `http://localhost:8000`.
 | Variavel       | Descricao                       | Valor padrao (dev)                                           |
 |----------------|---------------------------------|--------------------------------------------------------------|
 | `DATABASE_URL` | URL de conexao com o PostgreSQL | `postgresql+psycopg://user:password@localhost:5432/invoice_db` |
+| `JWT_SECRET`   | Chave secreta para assinatura JWT | `change-me-in-production` |
 
 ---
 
@@ -147,7 +156,7 @@ docker compose exec app pytest --cov=. --cov-report=term-missing
 
 ## API — Endpoints
 
-Todos os endpoints sao prefixados com `/invoices`. Autenticacao nao implementada (publico).
+Todos os endpoints sao prefixados com `/invoices`. Autenticacao via JWT Bearer token obrigatoria (exceto `/docs`, `/redoc`, `/openapi.json`, `/health`, `/live`, `/ready`).
 
 | Metodo | Rota | Descricao |
 |--------|------|-----------|
@@ -190,7 +199,8 @@ Todos os endpoints sao prefixados com `/invoices`. Autenticacao nao implementada
 [x] Clean up empty stub files (8 files deleted, 2 dirs removed)
 [ ] Integracao real com SEFAZ (stub intencional — projeto pessoal)
 [ ] Assinatura digital de XML (stub intencional — projeto pessoal)
-[ ] Autenticacao/autorizacao nos endpoints
+[x] Autenticacao JWT nos endpoints (middleware Bearer token)
+[x] Logging estruturado JSON (structlog)
 [ ] Mensageria (event_publisher e event_consumer)
 [ ] CI/CD com GitHub Actions
 ```

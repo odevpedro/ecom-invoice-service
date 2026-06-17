@@ -15,6 +15,7 @@
 - [Feature: Cancelamento de NF-e](#feature-cancelamento-de-nf-e)
 - [Feature: Carta de Correcao Eletronica (CC-e)](#feature-carta-de-correcao-eletronica-cc-e)
 - [Feature: Consulta de NF-e](#feature-consulta-de-nf-e)
+- [Feature: Autenticacao JWT](#feature-autenticacao-jwt)
 
 ---
 
@@ -90,7 +91,7 @@ Permite emitir uma NF-e a partir dos dados do emitente, destinatario e itens. O 
 - **Tipo:** HTTP REST
 - **Arquivo:** `app/interfaces/controllers/invoice_controller.py`
 - **Rota:** `POST /invoices`
-- **Autenticacao:** Publica (TODO: implementar autenticacao)
+- **Autenticacao:** JWT obrigatorio (Bearer token)
 
 O controller recebe o payload JSON, valida via schema Pydantic (`InvoiceCreateSchema`), constroi a entidade `NotaFiscal` e seus `ItemDaNota`, e repassa ao use case.
 
@@ -305,7 +306,7 @@ Permite cancelar uma NF-e ja autorizada usando sua chave de acesso. O servico re
 - **Tipo:** HTTP REST
 - **Arquivo:** `app/interfaces/controllers/invoice_controller.py`
 - **Rota:** `POST /invoices/{chave_acesso}/cancel`
-- **Autenticacao:** Publica (TODO: implementar autenticacao)
+- **Autenticacao:** JWT obrigatorio (Bearer token)
 
 ---
 
@@ -436,7 +437,7 @@ Permite emitir uma Carta de Correcao Eletronica para uma NF-e autorizada. A CC-e
 - **Tipo:** HTTP REST
 - **Arquivo:** `app/interfaces/controllers/invoice_controller.py`
 - **Rota:** `POST /invoices/{chave_acesso}/correction`
-- **Autenticacao:** Publica (TODO: implementar autenticacao)
+- **Autenticacao:** JWT obrigatorio (Bearer token)
 
 ---
 
@@ -606,3 +607,96 @@ Nenhuma regra de dominio aplicada — acesso de leitura pura.
 | **Contexto** | Consultas de leitura nao possuem logica de dominio |
 | **Decisao** | O controller acessa o repositorio diretamente para `GET /invoices` e `GET /invoices/{chave}`, sem intermediar por um use case |
 | **Consequencias** | Menos boilerplate para operacoes CQRS simples; a consistencia com os fluxos de escrita e mantida pelo mesmo `InvoiceResponseSchema` |
+
+---
+
+---
+
+# Feature: Autenticacao JWT
+
+> **Versao:** 1.0.0
+> **Implementada em:** 2026-06-17
+> **Status:** Concluida
+
+---
+
+## Resumo
+
+Adiciona autenticacao via JWT Bearer token a todos os endpoints da API, exceto documentacao e healthchecks. O middleware verifica o token antes de encaminhar a requisicao ao handler, extraindo o `sub` (user_id) para o `request.state`.
+
+**Motivacao:** Proteger os endpoints de invoice contra acesso anonimo, permitindo que apenas servicos autenticados emitam, consultem, cancelem ou corrijam NF-es.
+
+**Resultado:** Toda requisicao a `/invoices/*` exige header `Authorization: Bearer <token>`, validado com secret compartilhado (`JWT_SECRET`).
+
+---
+
+## Fluxo Principal
+
+### 1. Middleware
+
+- **Tipo:** HTTP middleware (FastAPI `@app.middleware("http")`)
+- **Arquivo:** `app/middleware/auth.py`
+- **Rotas publicas:** `/docs`, `/redoc`, `/openapi.json`, `/health`, `/live`, `/ready`
+- **Algoritmo:** HS256
+
+O middleware intercepta toda requisicao HTTP antes de chegar ao router:
+
+1. Se a rota esta na whitelist publica: passa direto
+2. Le o header `Authorization`
+3. Se nao comeca com `Bearer `: retorna `401` com erro `UNAUTHORIZED`
+4. Decodifica o JWT com `JWT_SECRET` e algoritmo HS256
+5. Se token expirado: retorna `401` com erro `TOKEN_EXPIRED`
+6. Se token invalido: retorna `401` com erro `INVALID_TOKEN`
+7. Define `request.state.user_id = payload["sub"]` e chama o handler
+
+---
+
+### 2. Envelope de Erro
+
+Todas as respostas de erro seguem o mesmo formato:
+
+```json
+{
+  "data": null,
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "Missing or invalid Authorization header",
+    "details": {}
+  },
+  "meta": {
+    "requestId": "unknown"
+  }
+}
+```
+
+| Codigo | Significado |
+|--------|-------------|
+| `UNAUTHORIZED` | Header `Authorization` ausente ou mal formatado |
+| `TOKEN_EXPIRED` | Token JWT expirado (`jwt.ExpiredSignatureError`) |
+| `INVALID_TOKEN` | Token JWT invalido ou adulterado (`jwt.InvalidTokenError`) |
+
+---
+
+### 3. Configuracao
+
+| Variavel | Descricao | Valor padrao |
+|----------|-----------|--------------|
+| `JWT_SECRET` | Chave secreta para assinar/verificar tokens | `change-me-in-production` |
+
+O middleware usa `os.getenv("JWT_SECRET", "change-me-in-production")` para obter o secret. Em producao, deve ser configurado via variavel de ambiente.
+
+---
+
+## Decisoes Tecnicas
+
+### ADR-JWT-001 — Middleware HTTP vs Dependency
+
+| Campo | Detalhe |
+|-------|---------|
+| **Status** | Aceita |
+| **Data** | 2026-06-17 |
+| **Contexto** | Necessario proteger todos os endpoints de invoice sem modificar cada rota individualmente |
+| **Decisao** | Middleware HTTP (`@app.middleware("http")`) em vez de `Depends()` por rota — unico ponto de aplicacao |
+| **Consequencias** | Whitelist explicita de rotas publicas; token validado antes de qualquer logica de aplicacao |
+
+---
