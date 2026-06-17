@@ -22,4 +22,10 @@ app = FastAPI(
 
 app.include_router(invoice_router)
 
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": "invoice"}
+
+
 app.middleware("http")(verify_token)
